@@ -10,8 +10,18 @@ PAGES = {
   'videos': 'Vid\u00e9os \u2013 ALRYCK',
   'annuaire': 'Annuaire ALRYCK',
 }
+# Fiches prestataires faites a la main : adresse -> (titre, description)
+FICHES = {
+  'prestataires/lalize-reception': ("L'Alizé Réception \u2013 Salle de réception à Vitrolles | ALRYCK",
+     "Salle de réception de 220 m² à Vitrolles, terrasse sur l'étang de Berre, jardin et cuisine sur place. Jusqu'à 180 invités."),
+}
+for path,(t,d) in FICHES.items():
+    PAGES[path] = (t,d)
 for path, title in PAGES.items():
+    desc = None
+    if isinstance(title, tuple): title, desc = title
     html = re.sub(r'<title>.*?</title>', '<title>%s</title>' % title, src, count=1)
+    if desc: html = html.replace('</title>', '</title><meta name="description" content="%s">' % desc.replace('"','&quot;'), 1)
     d = path or '.'
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)

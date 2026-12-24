@@ -1339,14 +1339,19 @@ render();
     var bar=`<div class='fi-bar'><div class='pr'>${lab}<b>${val}</b></div>${cta}</div>`;
     return `<div class='fi'><div class='fi-top'><button type='button' class='fi-back' data-fiback>${svg(`<path d='M15 5l-7 7 7 7'/>`)}Retour</button></div>${gal}<div class='fi-cols'><div class='fi-main'>${head}${claim}${acc?`<p class='fi-acc'>${acc}</p>`:''}${facts}${s}</div>${card}</div></div>${bar}`;
   }
-  function show(i){
-    if(fi.hidden){lastY=window.scrollY;vc.style.display='none';fi.hidden=false;document.body.classList.add('fi-open');try{history.pushState({fi:1},'','#vitrine')}catch(e){}}
-    fi.innerHTML=build(i);window.scrollTo(0,0);fi.scrollTop=0;
+  var directOpen=false,SLUGS={"L'Alizé Réception":'lalize-reception'};
+  function show(i,direct){
+    var sl=SLUGS[P[i].n],url=sl?'/prestataires/'+sl+'/':'#vitrine';
+    if(fi.hidden){lastY=window.scrollY;vc.style.display='none';fi.hidden=false;document.body.classList.add('fi-open');try{if(direct)history.replaceState({fi:1},'',url);else history.pushState({fi:1},'',url)}catch(e){}}
+    fi.innerHTML=build(i);window.scrollTo(0,0);fi.scrollTop=0;document.title=P[i].n+' \u2013 ALRYCK';
   }
   function hide(restore){
     fi.hidden=true;fi.innerHTML='';document.body.classList.remove('fi-open');vc.style.display='';
+    document.title='Annuaire ALRYCK';
+    if(/^\/prestataires\/.+/.test(location.pathname)){try{history.replaceState(null,'','/')}catch(e){}}
     if(restore)window.scrollTo(0,lastY);
   }
+  (function(){var m=location.pathname.match(/^\/prestataires\/([^\/]+)\/?$/);if(!m)return;for(var n in SLUGS)if(SLUGS[n]===m[1]){var k=idx(n);if(k>=0){directOpen=true;show(k,true)}}})();
   document.getElementById('rows').addEventListener('click',function(e){
     var t=e.target.closest('.tile');if(!t||e.target.closest('.heart,a'))return;
     var h=t.querySelector('.heart');if(h)show(+h.dataset.i);
@@ -1354,7 +1359,7 @@ render();
   fi.addEventListener('click',function(e){
     if(e.target.closest(`a[href='#']`))e.preventDefault();
     var g=e.target.closest('[data-go]');if(g){show(+g.dataset.go);return}
-    if(e.target.closest('[data-fiback]')){var st=null;try{st=history.state}catch(x){}if(st&&st.fi){history.back()}else hide(true)}
+    if(e.target.closest('[data-fiback]')){var st=null;try{st=history.state}catch(x){}if(st&&st.fi&&!directOpen){history.back()}else{directOpen=false;hide(true)}}
   });
   window.addEventListener('popstate',function(){if(!fi.hidden)hide(true)});
   document.addEventListener('click',function(e){
