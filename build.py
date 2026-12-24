@@ -13,7 +13,7 @@ PAGES = {
 # Fiches prestataires faites a la main : adresse -> (titre, description)
 FICHES = {
   'prestataires/lalize-reception': ("L'Alizé Réception \u2013 Salle de réception à Vitrolles | ALRYCK",
-     "Salle de réception de 220 m² à Vitrolles, terrasse sur l'étang de Berre, jardin et cuisine sur place. Jusqu'à 180 invités."),
+     "Salle de réception et traiteur à Vitrolles depuis 2007. Salle climatisée et modulable, jardin arboré, terrasse ombragée, parking privé gratuit. Jusqu'à 170 convives."),
 }
 for path,(t,d) in FICHES.items():
     PAGES[path] = (t,d)
