@@ -14,6 +14,8 @@ PAGES = {
 FICHES = {
   'prestataires/lalize-reception': ("L'Alizé Réception \u2013 Salle de réception à Vitrolles | ALRYCK",
      "Salle de réception et traiteur à Vitrolles depuis 2007. Salle climatisée et modulable, jardin arboré, terrasse ombragée, parking privé gratuit. Jusqu'à 170 convives."),
+  'prestataires/chateau-d-alpheran': ("Château d'Alphéran \u2013 Lieu de réception près d'Aix-en-Provence | ALRYCK",
+     "Château du XVIIe siècle à Puyricard, près d'Aix-en-Provence : orangeraie, cour d'honneur, jardins et piscine avec vue sur la Sainte-Victoire. Jusqu'à 120 personnes."),
 }
 for path,(t,d) in FICHES.items():
     PAGES[path] = (t,d)

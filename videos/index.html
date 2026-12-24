@@ -1027,6 +1027,7 @@ const P=[
  {n:'Mas de la Crau',c:'lieu',v:'Salon-de-Provence',d:31,p:'À partir de 2 900 €',r:4.8,k:55,g:'g2',prem:true,tag:'Jusqu\'à 180 invités'},
  {n:'Table & Terroir',c:'traiteur',v:'Aubagne',d:22,p:'À partir de 58 € par personne',r:4.7,k:66,g:'g1',prem:true,tag:'Produits locaux'},
  {n:'L\'Alizé Réception',c:'lieu',v:'Vitrolles',d:0,p:'À partir de 50 € par personne',r:4.8,k:392,g:'g1',tag:'Jusqu\'à 170 invités'},
+ {n:'Château d\'Alphéran',c:'lieu',v:'Aix-en-Provence',d:0,p:'Tarifs sur demande',g:'g2',claim:true,tag:'Jusqu\'à 120 invités'},
  {n:'Maison Delacour Traiteur',c:'traiteur',v:'Vitrolles',d:0,p:'À partir de 49 € par personne',r:4.5,k:41,g:'g5',tag:'Buffets & cocktails',claim:true},
  {n:'DJ Marco Events',c:'dj',v:'Marignane',d:5,p:'À partir de 600 €, forfait',r:4.6,k:38,g:'g4',tag:'Mariages · Soirées'},
  {n:'Lumière & Co',c:'photo',v:'Aix-en-Provence',d:20,p:'À partir de 1 200 €, forfait',r:4.8,k:52,g:'g3',prem:true,tag:'Reportage'},
@@ -1040,11 +1041,11 @@ function heart(i){return `<button class="heart" data-i="${i}" aria-pressed="${sa
 function premCard(x,i){return `<article class="pcard"><span class="badge">${starSvg}Premium</span>${heart(i)}
   <div class="ph ${x.g}">${ico(x.c,'big')}</div>
   <div class="body"><div class="name">${x.n}</div><div class="meta">${CATS.find(c=>c[0]===x.c)[1].replace(/s$/,'')} · ${x.v}</div>
-  <div class="row"><span class="price">${x.p}</span><span class="star">${starSvg}${fr(x.r)}</span></div></div></article>`}
+  <div class="row"><span class="price">${x.p}</span>${x.k?`<span class="star">${starSvg}${fr(x.r)}</span>`:""}</div></div></article>`}
 function card(x,i){return `<article class="card">${heart(i)}
   <div class="ph ${x.g}">${ico(x.c,'big')}</div>
   <div class="body"><div class="name">${x.n}</div><div class="meta">${x.v}${x.d?` · à ${x.d} km`:' · moins de 1 km'}</div>
-  <div class="row"><span class="price">${x.p}</span><span class="star">${starSvg}${fr(x.r)} <span style="font-weight:400;color:var(--muted)">(${x.k})</span></span></div>
+  <div class="row"><span class="price">${x.p}</span>${x.k?`<span class="star">${starSvg}${fr(x.r)} <span style="font-weight:400;color:var(--muted)">(${x.k})</span></span>`:""}</div>
   <span class="tag">${x.tag}</span>
   ${x.claim?'<div class="claim">Présentation établie à partir d\'informations publiques. <a href="#">Vous êtes ce prestataire ?</a></div>':''}</div></article>`}
 function render(){
@@ -1111,7 +1112,7 @@ function tile(x,i){
   const sub=(MAIN.includes(x.c)?'':NAMES[x.c]+' · ')+x.v;
   return '<article class="tile'+(x.prem?' prem':'')+'"><div class="img">'+pic(x)+(x.prem?'<span class="badge">'+starSvg+'Premium</span>':'')+heart(i)+'</div>'
    +'<div class="t">'+x.n+'</div><div class="s">'+sub+'</div>'
-   +'<div class="p"><b>'+x.p.replace('À partir de','Dès').replace(', forfait','').replace(' par personne','/pers.')+'</b><span class="star">'+starSvg+fr(x.r)+'</span></div>'
+   +'<div class="p"><b>'+x.p.replace('À partir de','Dès').replace(', forfait','').replace(' par personne','/pers.')+'</b>'+(x.k?'<span class="star">'+starSvg+fr(x.r)+'</span>':'')+'</div>'
    +(x.claim?'<div class="claim">Fiche non revendiquée · <a href="#">C\'est vous ?</a></div>':'')+'</article>';
 }
 const chev=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
@@ -1217,6 +1218,24 @@ render();
   AT.globe=`<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/>`;
   AT.insta=`<rect x='4' y='4' width='16' height='16' rx='5'/><circle cx='12' cy='12' r='3.6'/><circle cx='17' cy='7' r='.8'/>`;
   AT.fb=`<path d='M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z'/>`;
+  DET["Château d'Alphéran"]={
+    ins:`Château du XVIIe siècle près d'Aix-en-Provence : jardins, orangeraie, cour d'honneur et piscine avec vue sur la montagne Sainte-Victoire.`,
+    intro:`Adossé à la chaîne de la Trévaresse, au nord de Puyricard, le château d'Alphéran a été construit au début du XVIIe siècle. Il reçoit mariages, réceptions, séminaires et shootings. L'orangeraie, ancien jardin d'hiver, accueille la soirée dansante et sert de repli en cas de mauvais temps. La cour d'honneur, au bout de l'allée de marronniers, convient aux dîners d'été. L'espace piscine, avec son panorama sur la montagne Sainte-Victoire, sert au cocktail, aux cérémonies laïques ou religieuses et au brunch du lendemain.`,
+    rub:[[`Un lieu historique`,`Le château, d'abord connu sous le nom de domaine de Sainte-Croix, a été bâti par la famille Forbin. Claude Alphéran de Bussan en devient propriétaire en 1724.`],[`Les espaces de réception`,`L'orangeraie, la salle Mathilde Monléon, la cour d'honneur, les jardins et, en haute saison, l'espace piscine.`],[`Ce que comprend la location`,`Tous les espaces de réception, une cuisine de traiteur équipée réservée aux professionnels, un majordome, un maître-nageur en haute saison, le droit de bouchon offert, des éclairages extérieurs et un parc à véhicules. Les tarifs s'entendent sans restauration ni mobilier.`]],
+    equip:['Orangeraie','Salle Mathilde Monléon','Cour d\'honneur','Jardins','Espace piscine (haute saison)','Cuisine de traiteur équipée','Majordome','Droit de bouchon offert','Éclairages extérieurs','Parc à véhicules'],
+    atouts:[['ok','Orangeraie du XVIIIe siècle'],['ok','Vue sur la Sainte-Victoire'],['ok','Droit de bouchon offert']],
+    langs:'Français, anglais',
+    savoir:[['Capacité','Jusqu\'à 120 personnes'],['Traiteur','Obligatoire, au choix du client'],['Tarifs','Sur demande, sans restauration ni mobilier'],['Haute saison','Du 1er mai au 30 septembre'],['Basse saison','Du 1er octobre au 30 avril'],['Réception','De 17 h à 2 h (18 h à 3 h en formule 2 jours)'],['Enfants','Nounou agréée obligatoire le jour de la réception'],['Adresse','675 chemin du Château d\'Alphéran, 13540 Aix-en-Provence']],
+    events:['Mariage','Réception','Séminaire','Shooting'],
+    faq:[
+      [`Combien de personnes le château peut-il accueillir ?`,`Jusqu'à 120 personnes.`],
+      [`Faut-il prendre un traiteur ?`,`Oui, un traiteur est obligatoire chaque jour de location. Le château propose une cuisine équipée réservée aux professionnels.`],
+      [`Le droit de bouchon est-il facturé ?`,`Non, le droit de bouchon est offert.`],
+      [`Que se passe-t-il s'il pleut ?`,`L'orangeraie sert de refuge en cas de mauvais temps, été comme hiver.`],
+      [`Jusqu'à quelle heure dure la réception ?`,`De 17 h à 2 h du matin en semaine ou en basse saison. En formule 2 jours, la réception va de 18 h à 3 h, avec un brunch le lendemain de 11 h à 17 h.`],
+      [`Y a-t-il des règles pour les enfants ?`,`Oui, la présence d'une nounou agréée est obligatoire le jour de la réception.`]
+    ]
+  };
   Object.assign(DET['Domaine de la Bastide Haute'],{
     intro:`La Bastide Haute accueille mariages et réceptions depuis plus de vingt ans, à quelques minutes d'Aix-en-Provence. La salle de réception ouvre sur une terrasse ombragée et un parc d'oliviers et de chênes.`,
     rub:[
@@ -1272,13 +1291,13 @@ render();
     var ini=x.n.split(/[ '’-]+/).filter(function(w){return w.length>2&&w[0]===w[0].toUpperCase()}).slice(0,2).map(function(w){return w[0]}).join('')||x.n[0];
     var acc=d.ins||d.acc||x.tag||'';
     var top=`<div class='f2-top'><button type='button' class='f2-b' data-fiback aria-label='Retour'>${svg(`<path d='M15 5l-7 7 7 7'/>`)}</button><b>${x.n}</b><span class='f2-h'>${heart(i)}</span></div>`;
-    var hero=`<section class='f2-card f2-hero'><div class='f2-cover'>${photo(x,ph[0])}<div class='f2-ov'><span class='f2-logo'>${ini}</span><div><b>${x.n}</b><small>${NAMES[x.c]} · ${x.v}</small></div></div></div><div class='f2-hb'>${acc?`<p class='f2-acc'>${acc}</p>`:''}<p class='f2-price'>${lab}<b>${val}</b></p><div class='f2-badges'><span class='f2-bd'>${starSvg}${fr(x.r)} · ${x.k} avis Google</span>${x.claim?'':`<span class='f2-bd ok'>${svg(AT.ok)}Profil vérifié</span>`}</div></div></section>`;
+    var hero=`<section class='f2-card f2-hero'><div class='f2-cover'>${photo(x,ph[0])}<div class='f2-ov'><span class='f2-logo'>${ini}</span><div><b>${x.n}</b><small>${NAMES[x.c]} · ${x.v}</small></div></div></div><div class='f2-hb'>${acc?`<p class='f2-acc'>${acc}</p>`:''}<p class='f2-price'>${lab}<b>${val}</b></p><div class='f2-badges'>${x.k?`<span class='f2-bd'>${starSvg}${fr(x.r)} · ${x.k} avis Google</span>`:''}${x.claim?'':`<span class='f2-bd ok'>${svg(AT.ok)}Profil vérifié</span>`}</div></div></section>`;
     var gal=ph.length>1?`<div class='f2-lab'><span>Notre galerie</span><button type='button' data-fx='photos'>Voir tout →</button></div><div class='f2-gw'><button type='button' class='f2-ar l' data-fx='gprev' aria-label='Précédent'>${svg(`<path d='M15 5l-7 7 7 7'/>`)}</button><div class='f2-gal' id='fxGal'>${ph.map(function(n,k){return `<button type='button' data-fx='photos' data-i='${k}'>${photo(x,n)}</button>`}).join('')}</div><button type='button' class='f2-ar r' data-fx='gnext' aria-label='Suivant'>${svg(`<path d='M9 5l7 7-7 7'/>`)}</button></div>`:'';
     var about=d.rub?`<div class='f2-lab'><span>À propos</span></div><section class='f2-card f2-p'><p class='fx-clamp'>${d.intro}</p><button type='button' class='fx-more' data-fx='about'>Lire la suite</button></section>`:'';
     var flip=d.equip?`<div class='f2-lab'><span>Équipements et atouts</span></div><div class='fx-flip' id='fxFlip'><div class='fx-fi'><div class='fx-face fx-front f2-eqc'><small class='f2-k'>Équipements</small><ul class='fx-eq'>${d.equip.map(function(e,k){return `<li${k>5?` class='more' hidden`:''}>${svg(AT.ok)}${e}</li>`}).join('')}</ul>${d.equip.length>6?`<button type='button' class='fx-more' data-fx='eqmore'>Voir plus (${d.equip.length-6})</button>`:''}<button type='button' class='f2-va' data-fx='flip'>Voir nos atouts<span class='dots'><i class='on'></i><i></i></span></button></div><div class='fx-face fx-back f2-eqc'><small class='f2-k'>Atouts</small><div class='fi-at'>${(d.atouts||[]).map(function(a){return `<div class='fi-a'>${svg(AT[a[0]])}${a[1]}</div>`}).join('')}</div><p style='margin-top:10px'><small class='f2-k'>Langues</small><br>${d.langs}</p><button type='button' class='f2-va' data-fx='flip'>Voir les équipements<span class='dots'><i></i><i class='on'></i></span></button></div></div></div>`:'';
     var rows=d.savoir||[['Tarif',x.p],['Lieu',x.v+(x.d?' · à '+x.d+' km':'')]];
     var savoir=!d.savoir?'':`<div class='f2-lab'><span>Bon à savoir</span></div><section class='f2-card f2-kv'>${rows.map(function(r){var a=r[0]==='Adresse';return `<div><span>${r[0]}</span><b>${r[1]}${a?` <a href='#' class='f2-lk'>${svg(IC.map)}Voir sur la carte</a>`:''}</b></div>`}).join('')}${d.events?`<div><span>Événements</span><b class='f2-ch'>${d.events.map(function(e){return `<i>${e}</i>`}).join('')}</b></div>`:''}</section>`;
-    var avis=`<div class='f2-lab'><span>Avis clients</span></div><section class='f2-card f2-p'><div class='f2-note'><b>${fr(x.r)}</b><span class='f2-st'>${starSvg}${starSvg}${starSvg}${starSvg}${starSvg}</span></div><small class='f2-g'>${x.k} avis Google</small>${d.avis?`<p class='f2-q'>« ${d.avis[0][1]} »</p><small class='f2-g'>${d.avis[0][0]} · il y a 2 semaines</small><button type='button' class='f2-out' data-fx='avis'>Lire les avis</button>`:''}<a class='f2-lk2' href='#'>Voir les avis sur Google ${svg(IC.ext)}</a></section>`;
+    var avis=!x.k?'':`<div class='f2-lab'><span>Avis clients</span></div><section class='f2-card f2-p'><div class='f2-note'><b>${fr(x.r)}</b><span class='f2-st'>${starSvg}${starSvg}${starSvg}${starSvg}${starSvg}</span></div><small class='f2-g'>${x.k} avis Google</small>${d.avis?`<p class='f2-q'>« ${d.avis[0][1]} »</p><small class='f2-g'>${d.avis[0][0]} · il y a 2 semaines</small><button type='button' class='f2-out' data-fx='avis'>Lire les avis</button>`:''}<a class='f2-lk2' href='#'>Voir les avis sur Google ${svg(IC.ext)}</a></section>`;
     var faq=d.faq?`<div class='f2-lab'><span>Questions fréquentes</span></div><section class='f2-card fi-faq f2-faq'>${d.faq.map(function(q){return `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`}).join('')}</section>`:'';
     var reco=d.reco?`<div class='f2-lab'><span>Partenaires recommandés</span></div><section class='f2-card f2-p'><div class='fi-reco'>${d.reco.map(function(n){var j=idx(n);if(j<0)return '';var y=P[j];return `<button type='button' class='fi-r' data-go='${j}'><span class='th'>${photo(y,IMG[y.n]||null)}</span><span><b>${y.n}</b><small>${NAMES[y.c]} · ${y.v}</small></span></button>`}).join('')}</div></section>`:'';
     var links=`<div class='f2-lab'><span>Nous retrouver</span></div><section class='f2-card f2-ln'>${[['Site',AT.globe],['Instagram',AT.insta],['Facebook',AT.fb],['LinkedIn',DET['Domaine de la Bastide Haute'].ln]].map(function(l){return `<a href='#'><span>${svg(l[1])}</span>${l[0]}</a>`}).join('')}</section>`;
@@ -1340,7 +1359,7 @@ render();
     var bar=`<div class='fi-bar'><div class='pr'>${lab}<b>${val}</b></div>${cta}</div>`;
     return `<div class='fi'><div class='fi-top'><button type='button' class='fi-back' data-fiback>${svg(`<path d='M15 5l-7 7 7 7'/>`)}Retour</button></div>${gal}<div class='fi-cols'><div class='fi-main'>${head}${claim}${acc?`<p class='fi-acc'>${acc}</p>`:''}${facts}${s}</div>${card}</div></div>${bar}`;
   }
-  var directOpen=false,SLUGS={"L'Alizé Réception":'lalize-reception'};
+  var directOpen=false,SLUGS={"L'Alizé Réception":'lalize-reception',"Château d'Alphéran":'chateau-d-alpheran'};
   function show(i,direct){
     var sl=SLUGS[P[i].n],url=sl?'/prestataires/'+sl+'/':'#vitrine';
     if(fi.hidden){lastY=window.scrollY;vc.style.display='none';fi.hidden=false;document.body.classList.add('fi-open');try{if(direct)history.replaceState({fi:1},'',url);else history.pushState({fi:1},'',url)}catch(e){}}
