@@ -1113,7 +1113,7 @@ function tile(x,i){
   return '<article class="tile'+(x.prem?' prem':'')+'"><div class="img">'+pic(x)+(x.prem?'<span class="badge">'+starSvg+'Premium</span>':'')+heart(i)+'</div>'
    +'<div class="t">'+x.n+'</div><div class="s">'+sub+'</div>'
    +'<div class="p"><b>'+x.p.replace('À partir de','Dès').replace(', forfait','').replace(' par personne','/pers.')+'</b>'+(x.k?'<span class="star">'+starSvg+fr(x.r)+'</span>':'')+'</div>'
-   +(x.claim?'<div class="claim">Fiche non revendiquée · <a href="#">C\'est vous ?</a></div>':'')+'</article>';
+   +(x.claim?'<div class="claim">Fiche non revendiquée · <a href="#" class="cl">C\'est vous ?</a></div>':'')+'</article>';
 }
 const chev=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
 function rowSec(title,sub,items,id){
@@ -1121,20 +1121,40 @@ function rowSec(title,sub,items,id){
    +'<div class="arws"><button class="arw" data-d="-1" aria-label="Précédent">'+chev(-1)+'</button><button class="arw" data-d="1" aria-label="Suivant">'+chev(1)+'</button></div></div>'
    +'<div class="scroller">'+items.map(([x,i])=>tile(x,i)).join('')+'</div></section>';
 }
+const nrm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const SYN={lieu:'salle salles lieu lieux reception mariage seminaire',traiteur:'traiteur cuisine repas buffet cocktail gastronomie restauration',dj:'dj musique son sono ambiance soiree disc jockey',photo:'photographe photographes photo photos photographie reportage',video:'video videaste film clip',deco:'decoration decorateur deco',fleur:'fleur fleurs fleuriste bouquet',anim:'animation animateur jeux spectacle',orga:'wedding planner organisation organisateur coordination',loc:'location materiel mobilier vaisselle',beaute:'beaute mode robe costume maquillage coiffure',transport:'transport voiture vtc car navette'};
+const hay=x=>nrm(x.n+' '+x.tag+' '+x.v+' '+NAMES[x.c]+' '+(SYN[x.c]||''));
 function render(){
-  const q=document.getElementById('q').value.trim().toLowerCase();
-  const city=document.getElementById('city').value.trim();
-  const place=city?city.charAt(0).toUpperCase()+city.slice(1):'Vitrolles';
-  const match=x=>(cat==='all'||x.c===cat)&&(!q||(x.n+' '+x.tag+' '+x.v+' '+NAMES[x.c]).toLowerCase().includes(q));
-  const all=P.map((x,i)=>[x,i]).filter(([x])=>match(x)).sort((a,b)=>(b[0].prem?1:0)-(a[0].prem?1:0));
+  const qv=document.getElementById('q').value.trim(),cv=document.getElementById('city').value.trim();
+  const qt=nrm(qv).split(' ').filter(Boolean),ct=nrm(cv);
+  const inCity=x=>!ct||nrm(x.v).includes(ct);
+  const byQ=x=>(cat==='all'||x.c===cat)&&qt.every(t=>hay(x).includes(t));
+  let pool=P.map((x,i)=>[x,i]).filter(([x])=>byQ(x));
+  let note='';
+  if(ct){
+    const here=pool.filter(([x])=>inCity(x));
+    if(here.length) pool=here; else if(pool.length) note='Aucun prestataire à '+cv+' pour l\'instant : voici ceux de la région.';
+  }
+  const all=pool.sort((a,b)=>(b[0].prem?1:0)-(a[0].prem?1:0));
+  const place=cv?cv.charAt(0).toUpperCase()+cv.slice(1):'Vitrolles';
   let h='<div id="annuaire"></div>';
+  const filt=qv||cv||cat!=='all';
+  if(filt&&all.length) h+='<p class="resinfo" style="margin:18px 0 0;color:var(--muted);font-size:14px"><b style="color:var(--ink,inherit)">'+all.length+' prestataire'+(all.length>1?'s':'')+'</b>'+(cat!=='all'?' · '+NAMES[cat]:'')+(qv?' · «\u00a0'+qv.replace(/</g,'&lt;')+'\u00a0»':'')+(cv&&!note?' · '+place:'')+'</p>';
+  if(note) h+='<p class="resinfo" style="margin:10px 0 0;color:var(--muted);font-size:14px">'+note+'</p>';
   const prem=all.filter(([x])=>x.prem);
   if(prem.length) h+=rowSec('Sélection premium','À Aix-en-Provence, Marseille et dans les Bouches-du-Rhône, des prestataires mis en avant pour la qualité de leur présentation.',prem,'premium');
-  Object.keys(NAMES).filter(c=>cat!=='all'||MAIN.includes(c)).forEach(c=>{const it=all.filter(([x])=>x.c===c);if(it.length) h+=rowSec(city?NAMES[c]+' près de '+place:AREA[c],'',it);});
+  Object.keys(NAMES).filter(c=>cat!=='all'||MAIN.includes(c)).forEach(c=>{const it=all.filter(([x])=>x.c===c);if(it.length) h+=rowSec(cv&&!note?NAMES[c]+' à '+place:(cv?NAMES[c]+' près de '+place:AREA[c]),'',it);});
   if(cat==='all'){const oth=all.filter(([x])=>!MAIN.includes(x.c));if(oth.length) h+=rowSec('Et aussi pour votre événement','Décoration, fleurs, animation, vidéo et plus encore.',oth);}
-  if(!all.length) h+='<div class="empty" style="margin-top:30px">Aucun prestataire ne correspond. Changez de recherche ou de catégorie.</div>';
+  if(!all.length) h+='<div class="empty" style="margin-top:30px">Aucun prestataire ne correspond à votre recherche. Essayez un autre mot, une autre ville ou une autre catégorie.<br><button type="button" class="btn ghost" id="resetSearch" style="margin-top:14px">Voir tous les prestataires</button></div>';
   document.getElementById('rows').innerHTML=h;
+  try{
+    const sp=new URLSearchParams();if(cat!=='all')sp.set('metier',cat);if(qv)sp.set('q',qv);if(cv)sp.set('ville',cv);
+    const p=location.pathname;if(!document.body.classList.contains('fi-open')&&(p==='/'||p==='/annuaire/'||p==='/index.html'))history.replaceState(history.state,'',p+(sp.toString()?'?'+sp:''));
+  }catch(e){}
 }
+document.addEventListener('click',e=>{if(e.target.id==='resetSearch'){document.getElementById('q').value='';document.getElementById('city').value='';cat='all';document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k==='all'));render()}});
+(function(){const sp=new URLSearchParams(location.search);const m=sp.get('metier');if(m&&NAMES[m]){cat=m;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===m))}
+ if(sp.get('q'))document.getElementById('q').value=sp.get('q').slice(0,80);if(sp.get('ville'))document.getElementById('city').value=sp.get('ville').slice(0,60)})();
 document.getElementById('rows').addEventListener('click',e=>{const b=e.target.closest('.arw');if(!b)return;
   const sc=b.closest('.rowsec').querySelector('.scroller');sc.scrollBy({left:(+b.dataset.d)*sc.clientWidth*.85,behavior:'smooth'})});
 render();
@@ -1227,6 +1247,7 @@ render();
     langs:'Français, anglais',
     savoir:[['Capacité','Jusqu\'à 120 personnes'],['Traiteur','Obligatoire, au choix du client'],['Tarifs','Sur demande, sans restauration ni mobilier'],['Haute saison','Du 1er mai au 30 septembre'],['Basse saison','Du 1er octobre au 30 avril'],['Réception','De 17 h à 2 h (18 h à 3 h en formule 2 jours)'],['Enfants','Nounou agréée obligatoire le jour de la réception'],['Adresse','675 chemin du Château d\'Alphéran, 13540 Aix-en-Provence']],
     events:['Mariage','Réception','Séminaire','Shooting'],
+    contact:{site:'https://chateaudalpheran.fr',tel:'04 42 92 10 09',mob:'06 17 58 06 69',mail:'contact.alpheran@gmail.com'},
     faq:[
       [`Combien de personnes le château peut-il accueillir ?`,`Jusqu'à 120 personnes.`],
       [`Faut-il prendre un traiteur ?`,`Oui, un traiteur est obligatoire chaque jour de location. Le château propose une cuisine équipée réservée aux professionnels.`],
@@ -1278,7 +1299,8 @@ render();
     atouts:[['ok','Cuisine sur place'],['ok','Salle climatisée'],['ok','Parking privé gratuit']],
     langs:'Français',
     savoir:[['Capacité','Jusqu\'à 170 convives'],['Traiteur','Sur place, par le chef et son équipe'],['Mariages','Dès 90 € par personne'],['Baptêmes, anniversaires','Dès 50 € par personne, dès 40 adultes'],['Devis','Gratuit, sans engagement'],['Adresse','2 ancien chemin de Salon à Marseille, 13127 Vitrolles']],
-    events:['Mariage','Baptême','Anniversaire','Séminaire']
+    events:['Mariage','Baptême','Anniversaire','Séminaire'],
+    contact:{site:'https://www.lalize-reception.com',tel:'04 42 41 35 26',mob:'06 85 06 66 92',mail:'contact@lalize-reception.com'}
   };
 
   Object.assign(DET['Domaine de la Bastide Haute'],{exp:`20 ans d'expérience`,events:['Mariage','Cocktail','Fête de fin d\'année','Séminaire'],ins:'Domaine familial au cœur du pays d\'Aix, espaces modulables et parc de trois hectares.',ln:`<circle cx='5' cy='5' r='1.2'/><path d='M4 9v10M4 12.5c1-2 5-3 5 1V19M9 12.5v6.5'/>`});
@@ -1300,9 +1322,13 @@ render();
     var avis=!x.k?'':`<div class='f2-lab'><span>Avis clients</span></div><section class='f2-card f2-p'><div class='f2-note'><b>${fr(x.r)}</b><span class='f2-st'>${starSvg}${starSvg}${starSvg}${starSvg}${starSvg}</span></div><small class='f2-g'>${x.k} avis Google</small>${d.avis?`<p class='f2-q'>« ${d.avis[0][1]} »</p><small class='f2-g'>${d.avis[0][0]} · il y a 2 semaines</small><button type='button' class='f2-out' data-fx='avis'>Lire les avis</button>`:''}<a class='f2-lk2' href='#'>Voir les avis sur Google ${svg(IC.ext)}</a></section>`;
     var faq=d.faq?`<div class='f2-lab'><span>Questions fréquentes</span></div><section class='f2-card fi-faq f2-faq'>${d.faq.map(function(q){return `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`}).join('')}</section>`:'';
     var reco=d.reco?`<div class='f2-lab'><span>Partenaires recommandés</span></div><section class='f2-card f2-p'><div class='fi-reco'>${d.reco.map(function(n){var j=idx(n);if(j<0)return '';var y=P[j];return `<button type='button' class='fi-r' data-go='${j}'><span class='th'>${photo(y,IMG[y.n]||null)}</span><span><b>${y.n}</b><small>${NAMES[y.c]} · ${y.v}</small></span></button>`}).join('')}</div></section>`:'';
-    var links=`<div class='f2-lab'><span>Nous retrouver</span></div><section class='f2-card f2-ln'>${[['Site',AT.globe],['Instagram',AT.insta],['Facebook',AT.fb],['LinkedIn',DET['Domaine de la Bastide Haute'].ln]].map(function(l){return `<a href='#'><span>${svg(l[1])}</span>${l[0]}</a>`}).join('')}</section>`;
+    var PH=`<path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/>`,ML=`<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/>`,tl=function(n){return 'tel:+33'+n.replace(/\s/g,'').slice(1)};
+    var cc=d.contact;
+    var contactRows=!cc?'':`<div class='f2-lab'><span>Nous contacter</span></div><section class='f2-card f2-ln'>`+[['Site',AT.globe,cc.site,1],['Appeler',PH,tl(cc.tel)],['Mobile',PH,tl(cc.mob)],['E-mail',ML,'mailto:'+cc.mail]].map(function(l){return `<a href='${l[2]}'${l[3]?` target='_blank' rel='noopener'`:''}><span>${svg(l[1])}</span>${l[0]}</a>`}).join('')+`</section>`;
+    var claim=!x.claim?'':`<div class='f2-lab'><span>Vous êtes ${x.n} ?</span></div><section class='f2-card f2-p'><p>Cette fiche a été créée à partir d'informations publiques. Revendiquez-la gratuitement pour la compléter, ajouter vos photos et vos tarifs, et recevoir les demandes directement.</p><button type='button' class='f2-out' data-fx='claim' id='fxClaim'>Revendiquer cette fiche</button></section>`;
+    var links=cc?'':`<div class='f2-lab'><span>Nous retrouver</span></div><section class='f2-card f2-ln'>${[['Site',AT.globe],['Instagram',AT.insta],['Facebook',AT.fb],['LinkedIn',DET['Domaine de la Bastide Haute'].ln]].map(function(l){return `<a href='#'><span>${svg(l[1])}</span>${l[0]}</a>`}).join('')}</section>`;
     var bar=`<div class='f2-bar'><div class='f2-bi'><small>${x.claim?`Gratuit · votre demande lui est transmise par e-mail`:`Gratuit · sans engagement · il vous répond directement`}</small><button type='button' data-open='evt'>Mise en relation</button></div></div>`;
-    return `<div class='f2'>${top}${hero}${gal}${about}${flip}${savoir}${avis}${faq}${reco}${links}${x.claim?`<p style='margin:22px 0 0;text-align:center;font-size:11.5px;color:#6B8299'>Fiche créée à partir d'informations publiques. <a href='#' style='color:#6B8299;text-decoration:underline'>Vous êtes ce prestataire ? Revendiquer cette fiche</a></p>`:''}</div>${bar}`;
+    return `<div class='f2'>${top}${hero}${gal}${about}${flip}${savoir}${avis}${faq}${reco}${contactRows}${claim}${links}${x.claim?`<p style='margin:22px 0 0;text-align:center;font-size:11.5px;color:#6B8299'>Fiche créée à partir d'informations publiques. <a href='#' style='color:#6B8299;text-decoration:underline'>Vous êtes ce prestataire ? Revendiquer cette fiche</a></p>`:''}</div>${bar}`;
   }
   function buildV1(i){
     cur=i;
@@ -1335,6 +1361,7 @@ render();
     else if(k==='eqmore'){fi.querySelectorAll('.fx-eq li.more').forEach(function(l){l.hidden=false});t.hidden=true}
     else if(k==='photos'){lightbox(x,ph,+t.dataset.i||0)}
     else if(k==='about'){dialog(`<h2>À propos de nous</h2>${d.rub.map(function(r){return `<h3>${r[0]}</h3><p>${r[1]}</p>`}).join('')}`)}
+    else if(k==='claim'){dialog(`<h2>Revendiquer la fiche</h2><p>Vous êtes le responsable de <b>${x.n}</b> ? C'est gratuit et simple :</p><ol class='fx-steps' style='margin:14px 0;padding-left:20px;line-height:1.6'><li>Créez votre compte prestataire ALRYCK.</li><li>Indiquez que vous êtes ${x.n} : nous vérifions avec l'e-mail ou le téléphone de l'établissement.</li><li>Vous gérez votre fiche : photos, tarifs, description, demandes de devis.</li></ol><p style='font-size:13px;color:var(--muted)'>Une fois la fiche revendiquée, elle porte le badge « Profil vérifié » et les demandes vous arrivent directement.</p><a class='btn' href='#' data-claim='${x.n}' style='display:inline-block;margin-top:14px'>Créer mon compte prestataire</a>`)}
     else if(k==='avis'){dialog(`<h2>Avis Google</h2><p style='font-size:13px;color:var(--muted)'>Avis d'exemple, maquette de démonstration.</p>${d.avis.map(function(a){return `<div class='fx-rv'><b>${a[0]}</b><span>${starSvg}${starSvg}${starSvg}${starSvg}${starSvg}</span><p>${a[1]}</p></div>`}).join('')}`)}
   });
   function buildOld(i){
@@ -1373,7 +1400,7 @@ render();
   }
   (function(){var m=location.pathname.match(/^\/prestataires\/([^\/]+)\/?$/);if(!m)return;for(var n in SLUGS)if(SLUGS[n]===m[1]){var k=idx(n);if(k>=0){directOpen=true;show(k,true)}}})();
   document.getElementById('rows').addEventListener('click',function(e){
-    var t=e.target.closest('.tile');if(!t||e.target.closest('.heart,a'))return;
+    var t=e.target.closest('.tile');if(!t||e.target.closest('.heart,a:not(.cl)'))return;if(e.target.closest('a.cl'))e.preventDefault();
     var h=t.querySelector('.heart');if(h)show(+h.dataset.i);
   });
   fi.addEventListener('click',function(e){
